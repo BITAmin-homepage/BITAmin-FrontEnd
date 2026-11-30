@@ -88,21 +88,21 @@ export default function RecruitPage() {
   const schedule = {
     application: {
       title: "서류 모집",
-      date: "6.1(월) ~ 6.23(화) 18:00",
+      date: "12.2(수)~ 12.22(화) 23:59",
     },
     staff: [
-      { title: "운영진 서류 결과 발표", date: "6.24(수)" },
-      { title: "운영진 면접", date: "6.26(금) ~ 6.27(토)" },
-      { title: "운영진 합격자 발표", date: "6.27(토)" },
+      { title: "운영진 서류 결과 발표", date: "12.23(수)" },
+      { title: "운영진 면접", date: "12.26(토)~12.28(월)" },
+      { title: "운영진 합격자 발표", date: "12.29(화)" },
     ],
     member: [
-      { title: "멤버 서류 결과 발표", date: "6.29(월)" },
-      { title: "멤버 면접", date: "7.3(금) ~ 7.4(토)" },
-      { title: "멤버 합격자 발표", date: "7.6(월)" },
+      { title: "멤버 서류 결과 발표", date: "12.23(수)" },
+      { title: "멤버 면접", date: "12.26(토)~12.28(월)" },
+      { title: "멤버 합격자 발표", date: "12.29(화)" },
     ],
     ot: {
       title: "OT",
-      date: "7.8(수)",
+      date: "1.6(수)",
       note: "OT 불참 시 합격 취소",
     },
   }
