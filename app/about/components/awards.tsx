@@ -22,6 +22,7 @@ export default function AwardSection() {
 
   const awardsByYear: AwardsByYear = {
     2026: [
+      "2026 DATA·AI 분석 경진대회, 최우수상, 한국과학기술정보연구원(KISTI)",
       "트래블 이노베이션 아이디어 공모전, 최우수상, 야놀자",
       "2026 부산 인구활력 정책 아이디어 공모전, 우수상, 부산광역시",
       "2026 PHME Data Challenge, 3rd prize, PHM Society",
