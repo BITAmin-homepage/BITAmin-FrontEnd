@@ -21,6 +21,12 @@ export default function AwardSection() {
   }
 
   const awardsByYear: AwardsByYear = {
+    2026: [
+      "트래블 이노베이션 아이디어 공모전, 최우수상, 야놀자",
+      "2026 부산 인구활력 정책 아이디어 공모전, 우수상, 부산광역시",
+      "2026 PHME Data Challenge, 3rd prize, PHM Society",
+      "2026년 서울시 빅데이터 활용 경진대회, 특별상, 서울특별시 "
+    ],
     2025: [
       "SW 경진대회, 대상, 정보통신기획평가원",
       "Korea Clinical Datathon 2025, 대상, 서울대병원",
