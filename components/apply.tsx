@@ -4,7 +4,7 @@ export function ApplyProcessSection() {
   const steps = [
     { step: "STEP 1", title: "서류 지원 접수" },
     { step: "STEP 2", title: "서류 결과 발표" },
-    { step: "STEP 3", title: "데이터 분석 과제 및\n면접 심사" },
+    { step: "STEP 3", title: <>데이터 분석 과제 및<br />면접 심사</> },
     { step: "STEP 4", title: "최종 결과 발표" },
   ]
 
