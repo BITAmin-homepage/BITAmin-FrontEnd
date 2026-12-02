@@ -9,8 +9,8 @@ import { GraduationCap, Heart, Sparkles, ChevronDown, Instagram, MessageCircle }
 import Image from "next/image"
 
 const RECRUITMENT_CONFIG = {
-  staffFormUrl: "https://docs.google.com/forms/d/1AUYxegnre9GEscGlzExsGN5jyZwooejQY1CMXrblWYk/edit", // 운영진 지원 폼 URL
-  memberFormUrl: "https://docs.google.com/forms/d/1XcGHWv0EGuBTOZNqpzW3BO1dFP28nW8X2CFUXJPaLLw/edit", // 멤버 지원 폼 URL
+  staffFormUrl: "https://docs.google.com/forms/d/1vFe6bo7kuRX_t75woHEnsCpThgI60Eje0-NH7dF-kUg/edit", // 운영진 지원 폼 URL
+  memberFormUrl: "https://docs.google.com/forms/d/1vFe6bo7kuRX_t75woHEnsCpThgI60Eje0-NH7dF-kUg/edit", // 멤버 지원 폼 URL
   cohort: 17,
   instagramUrl: "https://www.instagram.com/bitamin_official",
   naverCafeUrl: "https://cafe.naver.com/bitamin123",
