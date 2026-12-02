@@ -5,14 +5,14 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, Heart, Sparkles, ChevronDown, Instagram, MessageCircle } from "lucide-react"
+import { GraduationCap, Heart, Sparkles, ChevronDown, Instagram, Linkedin } from "lucide-react"
 import Image from "next/image"
 
 const RECRUITMENT_CONFIG = {
   formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSf-U22NBk-HhlAkY-ZIRUJ27uL2EragVJYqn7SMRHWEscCqig/viewform?usp=dialog", //신입기수 지원 폼 URL
   cohort: 19,
   instagramUrl: "https://www.instagram.com/bitamin_official",
-  naverCafeUrl: "https://cafe.naver.com/bitamin123",
+  linkedinUrl: "https://www.linkedin.com/company/113743931/",
 }
 
 interface FAQItem {
@@ -299,20 +299,20 @@ export default function RecruitPage() {
                 </Card>
               </a>
 
-              {/* 네이버 카페 */}
+              {/* LinkedIn */}
               <a
-                href={RECRUITMENT_CONFIG.naverCafeUrl}
+                href={RECRUITMENT_CONFIG.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group block w-64"
               >
-                <Card className="bg-gradient-to-br from-green-950 to-black border-green-700/40 hover:border-green-500 hover:scale-105 transition-all duration-300 cursor-pointer">
+                <Card className="bg-gradient-to-br from-blue-950 to-black border-blue-700/40 hover:border-blue-500 hover:scale-105 transition-all duration-300 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                      <MessageCircle className="h-6 w-6 text-white" />
+                    <div className="w-12 h-12 rounded-full bg-[#0A66C2] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                      <Linkedin className="h-6 w-6 text-white" />
                     </div>
                     <div className="text-left">
-                      <h3 className="text-lg font-semibold text-white">네이버 카페</h3>
+                      <h3 className="text-lg font-semibold text-white">LinkedIn</h3>
                     </div>
                   </CardContent>
                 </Card>
