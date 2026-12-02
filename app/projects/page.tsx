@@ -102,8 +102,6 @@ export default function ProjectsPage() {
           'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
           'Pragma': 'no-cache',
           'Expires': '0',
-          'If-Modified-Since': '0',
-          'If-None-Match': '*'
         },
         cache: 'no-store'
       })
