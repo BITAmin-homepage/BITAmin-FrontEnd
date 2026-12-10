@@ -7,7 +7,7 @@ export async function DELETE(
   try {
     const token = request.headers.get('authorization')
     
-    const response = await fetch(`http://52.78.66.115:8080/api/members/${params.id}`, {
+    const response = await fetch(`${process.env.BACKEND_URL || "https://api.bitamin.ai.kr"}/api/members/${params.id}`, {
       method: 'DELETE',
       headers: {
         'Authorization': token || '',

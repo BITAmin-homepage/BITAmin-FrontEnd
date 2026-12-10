@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const tokenHeader = request.headers.get("Authorization") || request.headers.get("authorization") || ""
-    const backendBase = process.env.BACKEND_URL || "https://api.bitamin.ai.kr" || "http://52.78.66.115:8080"
+    const backendBase = process.env.BACKEND_URL || "https://api.bitamin.ai.kr"
     const { id } = params
     
     const timestamp = Date.now()
