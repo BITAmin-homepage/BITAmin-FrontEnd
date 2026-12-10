@@ -21,6 +21,12 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'd3j41vfux0gbtt.cloudfront.net',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
   // API 라우트 body parser 설정 (필요시 사용)
