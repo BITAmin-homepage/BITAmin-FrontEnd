@@ -8,7 +8,7 @@ export async function PUT(
     const memberId = params.id
     const body = await request.json()
 
-    const response = await fetch(`http://52.78.66.115:8080/api/members/update/${memberId}`, {
+    const response = await fetch(`${process.env.BACKEND_URL || "https://api.bitamin.ai.kr"}/api/members/update/${memberId}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

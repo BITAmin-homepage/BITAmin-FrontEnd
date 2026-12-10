@@ -4,7 +4,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     
-    const response = await fetch('http://52.78.66.115:8080/api/auth/login', {
+    const response = await fetch(`${process.env.BACKEND_URL || "https://api.bitamin.ai.kr"}/api/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

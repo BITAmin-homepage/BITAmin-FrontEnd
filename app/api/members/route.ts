@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const token = request.headers.get('authorization')
     
     const timestamp = Date.now()
-    let url = `http://52.78.66.115:8080/api/members?_t=${timestamp}`
+    let url = `${process.env.BACKEND_URL || "https://api.bitamin.ai.kr"}/api/members?_t=${timestamp}`
     if (status) {
       url += `&status=${status}`
     }
