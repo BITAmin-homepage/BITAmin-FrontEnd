@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Upload, X, FileText, ImageIcon, Trophy, Medal, Star, ChevronRight, ChevronLeft, Check, Calendar as CalendarIcon, Loader2 } from "lucide-react"
 import { Progress } from "@/components/ui/progress"
 import { CircularUploadProgress } from "@/components/circular-upload-progress"
-import { uploadFormDataWithProgress } from "@/lib/upload-with-progress"
+import { uploadProjectFile } from "@/lib/upload-with-progress"
 import { format } from "date-fns"
 import { ko } from "date-fns/locale"
 
@@ -152,18 +152,15 @@ export default function WriteProjectPage() {
       const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.bitamin.ai.kr"
 
       // 2. 썸네일 업로드 (XHR로 진행률 추적)
-      const thumbnailFormData = new FormData()
-      thumbnailFormData.append("file", thumbnailFile)
-      thumbnailFormData.append("type", "thumbnail")
-      thumbnailFormData.append("projectId", String(createdProjectId))
-
-      await uploadFormDataWithProgress(
-        `${backendUrl}/api/project/upload`,
-        thumbnailFormData,
-        { Authorization: `Bearer ${token}` },
-        (p) => setUploadProgress(12 + Math.round(p * 0.38)),
-        () => setServerProcessing(true)
-      )
+      await uploadProjectFile({
+        backendUrl,
+        authorization: `Bearer ${token}`,
+        file: thumbnailFile,
+        type: "thumbnail",
+        projectId: createdProjectId,
+        onProgress: (p) => setUploadProgress(12 + Math.round(p * 0.38)),
+        onAwaitingServerResponse: () => setServerProcessing(true),
+      })
       setServerProcessing(false)
       setUploadProgress(50)
 
@@ -171,18 +168,15 @@ export default function WriteProjectPage() {
       const projectFileSizeMB = projectFile.size / (1024 * 1024)
       const projectFileType = projectFileSizeMB <= 10 ? "ppt" : "pdf"
 
-      const projectFormData = new FormData()
-      projectFormData.append("file", projectFile)
-      projectFormData.append("type", projectFileType)
-      projectFormData.append("projectId", String(createdProjectId))
-
-      await uploadFormDataWithProgress(
-        `${backendUrl}/api/project/upload`,
-        projectFormData,
-        { Authorization: `Bearer ${token}` },
-        (p) => setUploadProgress(50 + Math.round(p * 0.5)),
-        () => setServerProcessing(true)
-      )
+      await uploadProjectFile({
+        backendUrl,
+        authorization: `Bearer ${token}`,
+        file: projectFile,
+        type: projectFileType,
+        projectId: createdProjectId,
+        onProgress: (p) => setUploadProgress(50 + Math.round(p * 0.5)),
+        onAwaitingServerResponse: () => setServerProcessing(true),
+      })
       setServerProcessing(false)
       setUploadProgress(100)
 

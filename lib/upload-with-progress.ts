@@ -49,3 +49,103 @@ export function uploadFormDataWithProgress(
     xhr.send(formData)
   })
 }
+
+/** PUT a file with XMLHttpRequest so upload progress can be tracked. */
+function putFileWithProgress(
+  url: string,
+  file: File,
+  headers: Record<string, string>,
+  onProgress: (percent: number) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open("PUT", url)
+    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v))
+    xhr.upload.addEventListener("progress", (e) => {
+      if (e.lengthComputable && e.total > 0) {
+        onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)))
+      }
+    })
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`S3 업로드 실패 HTTP ${xhr.status}`))
+    xhr.onerror = () => reject(new Error("S3 업로드 중 네트워크 오류가 발생했습니다."))
+    xhr.send(file)
+  })
+}
+
+async function postJson<T>(url: string, authorization: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: authorization },
+    body: JSON.stringify(body),
+  })
+  const json = await res.json().catch(() => null)
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.message || `HTTP ${res.status}`)
+  }
+  return json.data as T
+}
+
+type UploadUrlResponse = {
+  uploadUrl: string
+  key: string
+  fileUrl: string
+  headers: Record<string, string>
+}
+
+export type ProjectFileUpload = {
+  backendUrl: string
+  authorization: string
+  file: File
+  /** 백엔드 업로드 API와 같은 값: "thumbnail", "ppt", "pdf" */
+  type: string
+  projectId: string | number
+  onProgress: (percent: number) => void
+  onAwaitingServerResponse?: () => void
+}
+
+/**
+ * 브라우저 → S3 직접 업로드. 파일이 서버를 거치지 않아 빠르고, 큰 PDF 압축은 서버가 뒤에서 처리한다.
+ * 1) upload-url로 서명된 주소 받기 2) S3에 PUT 3) upload-complete로 프로젝트에 연결
+ */
+async function uploadDirectToS3(o: ProjectFileUpload): Promise<string> {
+  const contentType = o.file.type || "application/octet-stream"
+  const issued = await postJson<UploadUrlResponse>(`${o.backendUrl}/api/project/upload-url`, o.authorization, {
+    projectId: Number(o.projectId),
+    type: o.type,
+    fileName: o.file.name,
+    contentType,
+    size: o.file.size,
+  })
+  await putFileWithProgress(issued.uploadUrl, o.file, issued.headers, o.onProgress)
+  o.onAwaitingServerResponse?.()
+  return postJson<string>(`${o.backendUrl}/api/project/upload-complete`, o.authorization, {
+    projectId: Number(o.projectId),
+    type: o.type,
+    key: issued.key,
+  })
+}
+
+/**
+ * 프로젝트 썸네일·발표 파일 업로드.
+ * 직접 업로드가 실패하면(예: S3 CORS 미설정) 기존 서버 경유 업로드로 다시 시도한다.
+ */
+export async function uploadProjectFile(o: ProjectFileUpload): Promise<string> {
+  try {
+    return await uploadDirectToS3(o)
+  } catch (directError) {
+    console.warn("S3 직접 업로드 실패, 서버 경유 업로드로 재시도합니다.", directError)
+    const formData = new FormData()
+    formData.append("file", o.file)
+    formData.append("type", o.type)
+    formData.append("projectId", String(o.projectId))
+    o.onProgress(0)
+    return uploadFormDataWithProgress(
+      `${o.backendUrl}/api/project/upload`,
+      formData,
+      { Authorization: o.authorization },
+      o.onProgress,
+      o.onAwaitingServerResponse
+    )
+  }
+}
