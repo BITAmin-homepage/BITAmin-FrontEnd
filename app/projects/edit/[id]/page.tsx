@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Upload, X, FileText, ImageIcon, Trophy, Medal, Star, Loader2 } from "lucide-react"
 import { CircularUploadProgress } from "@/components/circular-upload-progress"
-import { uploadFormDataWithProgress } from "@/lib/upload-with-progress"
+import { uploadProjectFile } from "@/lib/upload-with-progress"
 
 interface Project {
   id: number
@@ -123,21 +123,18 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
         const both = Boolean(thumbnailFile && pptFile)
 
         if (thumbnailFile) {
-          const thumbnailFormData = new FormData()
-          thumbnailFormData.append("file", thumbnailFile)
-          thumbnailFormData.append("type", "thumbnail")
-          thumbnailFormData.append("projectId", String(params.id))
-
-          await uploadFormDataWithProgress(
-            `${backendUrl}/api/project/upload`,
-            thumbnailFormData,
-            { Authorization: authHeader },
-            (p) =>
+          await uploadProjectFile({
+            backendUrl,
+            authorization: authHeader,
+            file: thumbnailFile,
+            type: "thumbnail",
+            projectId: String(params.id),
+            onProgress: (p) =>
               setUploadProgress(
                 both ? 10 + Math.round(p * 0.4) : 10 + Math.round(p * 0.9)
               ),
-            () => setServerProcessing(true)
-          )
+            onAwaitingServerResponse: () => setServerProcessing(true),
+          })
           setServerProcessing(false)
           if (both) {
             setUploadProgress(50)
@@ -148,21 +145,18 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
           const pptFileSizeMB = pptFile.size / (1024 * 1024)
           const pptFileType = pptFileSizeMB <= 10 ? "ppt" : "pdf"
 
-          const pptFormData = new FormData()
-          pptFormData.append("file", pptFile)
-          pptFormData.append("type", pptFileType)
-          pptFormData.append("projectId", String(params.id))
-
-          await uploadFormDataWithProgress(
-            `${backendUrl}/api/project/upload`,
-            pptFormData,
-            { Authorization: authHeader },
-            (p) =>
+          await uploadProjectFile({
+            backendUrl,
+            authorization: authHeader,
+            file: pptFile,
+            type: pptFileType,
+            projectId: String(params.id),
+            onProgress: (p) =>
               setUploadProgress(
                 both ? 50 + Math.round(p * 0.5) : 10 + Math.round(p * 0.9)
               ),
-            () => setServerProcessing(true)
-          )
+            onAwaitingServerResponse: () => setServerProcessing(true),
+          })
           setServerProcessing(false)
         }
         setUploadProgress(100)
