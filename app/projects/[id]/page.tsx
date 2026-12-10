@@ -166,7 +166,7 @@ export default function ProjectDetailPage() {
       }
       
       const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.bitamin.ai.kr"
-      const response = await fetch(`${backendUrl}/api/project?projectTitle=${encodeURIComponent(project.title)}`, {
+      const response = await fetch(`${backendUrl}/api/project?projectId=${encodeURIComponent(String(params.id))}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
