@@ -24,11 +24,12 @@ export default function Curriculum() {
     {
       label: "First Semester",
       regular: [
-        ["1주차", "Transformer, BERT, GPT"],
-        ["3주차", "ViT, Swin Transformer"],
-        ["5주차", "LLM, VLM"],
+        ["1주차", "데이터 전처리, EDA, 시각화"],
+        ["3주차", "분류 모델, 성능평가"],
+        ["5주차", "회귀 모델, 군집분석"],
         ["6~8주차", "중간고사 휴회 기간"],
-        ["9주차", "Fine-tuning, LoRA, Distillation"],
+        ["9주차", "과적합, 일반화, 앙상블"],
+        ["11주차", "PCA, SVD, LDA, t-SNE"]
       ],
       project: [
         ["1주차", "프로젝트 팀빌딩"],
@@ -36,19 +37,17 @@ export default function Curriculum() {
         ["4주차", "프로젝트 회의"],
         ["6~8주차", "중간고사 휴회 기간"],
         ["10주차", "프로젝트 회의"],
-        ["12주차", "프로젝트 회의"],
-        ["13주차", "컨퍼런스"]
+        ["12주차", "컨퍼런스"]
       ],
     },
     {
       label: "Second Vacation Semester",
       regular: [
-        ["1주차", "퍼셉트론, 신경망의 기본 구조"],
-        ["2주차", "오차역전파, 경사하강법"],
-        ["3주차", "배치정규화, 최적화기법"],
-        ["4주차", "CNN, Regularization"],
-        ["5주차", "AutoEncoder, GAN, Diffusion"],
-        ["6주차", "RNN, LSTM, GRU"],
+        ["1주차", "신경망 구조, 오차역전파"],
+        ["2주차", "최적화, 배치정규화, CNN"],
+        ["3주차", "RNN, LSTM, Transformer"],
+        ["4주차", "ViT, GAN, Diffusion"],
+        ["5주차", "LLM, RAG, Fine-tuning"]
       ],
       project: [
         ["1~7주차", "프로젝트 수행"],
@@ -58,12 +57,12 @@ export default function Curriculum() {
     {
       label: "Second Semester",
       regular: [
-        ["1주차", "nlp 관련 논문 리뷰 및 발표"],
-        ["3주차", "시계열 관련 논문 리뷰 및 발표"],
-        ["5주차", <>computer vision 관련<br className="md:hidden" /> 논문 리뷰 및 발표</>],
+        ["1주차", "WSL, Conda, Docker"],
+        ["3주차", "Git, GitHub"],
+        ["5주차", "W&B, Experiment Tracking"],
         ["6~8주차", "중간고사 휴회 기간"],
-        ["9주차", <>생성모델 관련<br className="md:hidden" /> 논문 리뷰 및 발표</>],
-        ["10주차", <>추천시스템 관련<br className="md:hidden" /> 논문 리뷰 및 발표</>],
+        ["9주차", "FastAPI, Postman"],
+        ["11주차", "GitHub Actions, CI/CD"],
       ],
       project: [
         ["1주차", "프로젝트 팀빌딩"],
@@ -71,8 +70,7 @@ export default function Curriculum() {
         ["4주차", "프로젝트 회의"],
         ["6~8주차", "중간고사 휴회 기간"],
         ["10주차", "프로젝트 회의"],
-        ["12주차", "프로젝트 회의"],
-        ["13주차", "컨퍼런스"]
+        ["12주차", "컨퍼런스"]
       ],
     },
     {
