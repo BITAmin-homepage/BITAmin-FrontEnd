@@ -10,6 +10,7 @@ import Image from "next/image"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useAuth, isAdmin } from "@/lib/auth"
+import { authFetch } from "@/lib/auth-fetch"
 
 interface ProjectDetail {
   projectId: number
@@ -166,11 +167,8 @@ export default function ProjectDetailPage() {
       }
       
       const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.bitamin.ai.kr"
-      const response = await fetch(`${backendUrl}/api/project?projectId=${encodeURIComponent(String(params.id))}`, {
+      const response = await authFetch(`${backendUrl}/api/project?projectId=${encodeURIComponent(String(params.id))}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
       })
       
       if (response.ok) {

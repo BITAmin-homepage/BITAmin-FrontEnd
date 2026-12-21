@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { User, Mail, School, Calendar, Edit, Github, Link as LinkIcon, Upload, X } from "lucide-react"
 import Image from "next/image"
+import { authFetch } from "@/lib/auth-fetch"
 
 export default function MyPage() {
   const { isAuthenticated, user } = useAuth()
@@ -83,9 +84,7 @@ export default function MyPage() {
           const token = localStorage.getItem("auth_token")
           const memberId = (user.memberId || user.id)?.toString()
           if (!token || !memberId) return
-          const res = await fetch(API_ENDPOINTS.MEMBERS.DETAIL(memberId), {
-            headers: { Authorization: `Bearer ${token}` },
-          })
+          const res = await authFetch(API_ENDPOINTS.MEMBERS.DETAIL(memberId))
           if (res.ok) {
             const result = await res.json()
             if (result?.success && result?.data) {
@@ -141,11 +140,8 @@ export default function MyPage() {
         }
         
         const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.bitamin.ai.kr"
-        const response = await fetch(`${backendUrl}/api/members/profile?memberId=${userId}`, {
+        const response = await authFetch(`${backendUrl}/api/members/profile?memberId=${userId}`, {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
         })
         
         if (response.ok) {
@@ -209,11 +205,8 @@ export default function MyPage() {
           formData.append("file", profileImageFile)
           formData.append("memberId", userId.toString())
           
-          const uploadResponse = await fetch(`/api/members/profile/upload`, {
+          const uploadResponse = await authFetch(`/api/members/profile/upload`, {
             method: "POST",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
             body: formData,
           })
 
@@ -268,11 +261,10 @@ export default function MyPage() {
         profileImage: profileImageUrl || (currentUser as any).profileImage || "" // S3 URL 포함
       }
 
-      const response = await fetch(API_ENDPOINTS.MEMBERS.UPDATE(userId.toString()), {
+      const response = await authFetch(API_ENDPOINTS.MEMBERS.UPDATE(userId.toString()), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(updateData),
       })
@@ -313,9 +305,7 @@ export default function MyPage() {
 
         // 페이지 이동 없이 최신 정보로 갱신
         try {
-          const refreshRes = await fetch(API_ENDPOINTS.MEMBERS.DETAIL(userId.toString()), {
-            headers: { Authorization: `Bearer ${token}` },
-          })
+          const refreshRes = await authFetch(API_ENDPOINTS.MEMBERS.DETAIL(userId.toString()))
           if (refreshRes.ok) {
             const refreshed = await refreshRes.json()
             if (refreshed?.success && refreshed?.data) {

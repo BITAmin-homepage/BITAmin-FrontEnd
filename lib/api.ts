@@ -9,6 +9,7 @@ export const API_ENDPOINTS = {
     LOGIN: `${API_BASE_URL}/api/auth/login`,
     REGISTER: `${API_BASE_URL}/api/auth/register`,
     LOGOUT: `${API_BASE_URL}/api/auth/logout`,
+    REISSUE: `${API_BASE_URL}/api/auth/reissue`,
   },
   MEMBERS: {
     LIST: `${API_BASE_URL}/api/members`,

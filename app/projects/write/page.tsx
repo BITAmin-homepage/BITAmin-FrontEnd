@@ -18,6 +18,7 @@ import { Upload, X, FileText, ImageIcon, Trophy, Medal, Star, ChevronRight, Chev
 import { Progress } from "@/components/ui/progress"
 import { CircularUploadProgress } from "@/components/circular-upload-progress"
 import { uploadProjectFile } from "@/lib/upload-with-progress"
+import { authFetch } from "@/lib/auth-fetch"
 import { format } from "date-fns"
 import { ko } from "date-fns/locale"
 
@@ -107,8 +108,6 @@ export default function WriteProjectPage() {
     setServerProcessing(false)
 
     try {
-      const token = localStorage.getItem("auth_token")
-      
       // 1. 먼저 프로젝트 정보를 생성하여 projectId 받기
       const projectData = {
         title: formData.title || "",
@@ -127,11 +126,10 @@ export default function WriteProjectPage() {
       }
 
       setUploadProgress(6)
-      const projectInfoResponse = await fetch("/api/project/uploadInfo", {
+      const projectInfoResponse = await authFetch("/api/project/uploadInfo", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(projectData),
       })
@@ -154,7 +152,6 @@ export default function WriteProjectPage() {
       // 2. 썸네일 업로드 (XHR로 진행률 추적)
       await uploadProjectFile({
         backendUrl,
-        authorization: `Bearer ${token}`,
         file: thumbnailFile,
         type: "thumbnail",
         projectId: createdProjectId,
@@ -170,7 +167,6 @@ export default function WriteProjectPage() {
 
       await uploadProjectFile({
         backendUrl,
-        authorization: `Bearer ${token}`,
         file: projectFile,
         type: projectFileType,
         projectId: createdProjectId,

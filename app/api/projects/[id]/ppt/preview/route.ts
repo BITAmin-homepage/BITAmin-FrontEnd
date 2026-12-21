@@ -15,7 +15,8 @@ export async function GET(
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0MUBnbWFpbC5jb20iLCJyb2xlIjoiUk9MRV9BRE1JTiIsImlhdCI6MTc2MTEyMzI1MSwiZXhwIjoxNzYxNzI4MDUxfQ.ihX5DNgCXBh3Tnz8MZ7IpSgzwJGyj-YTFfxSogxNj9s",
+        // 테스트 토큰 하드코딩 대신 요청한 사용자의 토큰을 그대로 전달
+        "Authorization": request.headers.get("authorization") || "",
       },
     })
 

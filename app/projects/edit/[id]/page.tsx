@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Upload, X, FileText, ImageIcon, Trophy, Medal, Star, Loader2 } from "lucide-react"
 import { CircularUploadProgress } from "@/components/circular-upload-progress"
 import { uploadProjectFile } from "@/lib/upload-with-progress"
+import { authFetch } from "@/lib/auth-fetch"
 
 interface Project {
   id: number
@@ -99,7 +100,7 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
 
     try {
       setUploadProgress(5)
-      const response = await fetch(`/api/projects/${params.id}`, {
+      const response = await authFetch(`/api/projects/${params.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -116,16 +117,13 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
       setUploadProgress(10)
 
       if (thumbnailFile || pptFile) {
-        const token = localStorage.getItem("access_token")
         const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.bitamin.ai.kr"
-        const authHeader = token ? `Bearer ${token}` : ""
 
         const both = Boolean(thumbnailFile && pptFile)
 
         if (thumbnailFile) {
           await uploadProjectFile({
             backendUrl,
-            authorization: authHeader,
             file: thumbnailFile,
             type: "thumbnail",
             projectId: String(params.id),
@@ -147,7 +145,6 @@ export default function EditProjectPage({ params }: { params: { id: string } }) 
 
           await uploadProjectFile({
             backendUrl,
-            authorization: authHeader,
             file: pptFile,
             type: pptFileType,
             projectId: String(params.id),

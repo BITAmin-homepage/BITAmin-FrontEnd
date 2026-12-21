@@ -39,6 +39,7 @@ import {
   Calendar as CalendarIcon,
 } from "lucide-react"
 import Image from "next/image"
+import { authFetch } from "@/lib/auth-fetch"
 
 interface Member {
   memberId: number
@@ -96,9 +97,7 @@ export default function MembersPage() {
   const fetchMembers = async () => {
     try {
       const token = localStorage.getItem("auth_token")
-      const response = await fetch("/api/members?status=APPROVED", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
+      const response = await authFetch("/api/members?status=APPROVED")
       const result = await response.json()
 
       if (result.success) {
@@ -119,9 +118,7 @@ export default function MembersPage() {
   const fetchPendingMembers = async () => {
     try {
       const token = localStorage.getItem("auth_token")
-      const response = await fetch("/api/members?status=PENDING", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
+      const response = await authFetch("/api/members?status=PENDING")
       const result = await response.json()
 
       if (result.success) {
@@ -144,11 +141,8 @@ export default function MembersPage() {
   const handleApproveMember = async (memberId: number) => {
     try {
       const token = localStorage.getItem("auth_token")
-      const response = await fetch(`/api/members/status/${memberId}`, {
+      const response = await authFetch(`/api/members/status/${memberId}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
       })
       const result = await response.json()
 
@@ -176,11 +170,8 @@ export default function MembersPage() {
 
     try {
       const token = localStorage.getItem("auth_token")
-      const response = await fetch(`/api/members/delete/${memberId}`, {
+      const response = await authFetch(`/api/members/delete/${memberId}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
       })
       const result = await response.json()
 
@@ -204,11 +195,8 @@ export default function MembersPage() {
 
     try {
       const token = localStorage.getItem("auth_token")
-      const response = await fetch(`/api/members/delete/${memberId}`, {
+      const response = await authFetch(`/api/members/delete/${memberId}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
       })
       const result = await response.json()
 
@@ -232,11 +220,10 @@ export default function MembersPage() {
         profileImage: profilePreview,
       }
 
-      const response = await fetch("/api/members", {
+      const response = await authFetch("/api/members", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(memberData),
       })
@@ -283,11 +270,8 @@ export default function MembersPage() {
           formData.append("type", `profile/${editingMember.name}`)
           formData.append("memberId", editingMember.memberId.toString())
           
-          const uploadResponse = await fetch("/api/members/profile/upload", {
+          const uploadResponse = await authFetch("/api/members/profile/upload", {
             method: "POST",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
             body: formData,
           })
 
@@ -319,11 +303,10 @@ export default function MembersPage() {
       }
       
       
-      const response = await fetch(`/api/members/update/${editingMember.memberId}`, {
+      const response = await authFetch(`/api/members/update/${editingMember.memberId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(updateData),
       })
