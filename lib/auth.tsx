@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState, useEffect, createContext, useContext } from "react"
 import { API_ENDPOINTS } from "./api"
+import { authFetch, clearSession } from "./auth-fetch"
 
 interface User {
   id: string
@@ -37,6 +38,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // 페이지 로드 시 토큰 확인
     checkAuthStatus()
+
+    // 다른 탭에서 로그아웃하거나 재발급이 실패해 세션이 지워지면 이 탭도 로그아웃 상태로 맞춘다
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "auth_token" && e.newValue === null) setUser(null)
+    }
+    window.addEventListener("storage", onStorage)
+    return () => window.removeEventListener("storage", onStorage)
   }, [])
 
   const checkAuthStatus = async () => {
@@ -70,6 +78,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const response = await fetch(API_ENDPOINTS.AUTH.LOGIN, {
         method: "POST",
+        // refresh 토큰이 HttpOnly 쿠키로 오므로 쿠키를 받아 저장해야 재발급할 수 있다
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -152,17 +162,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const token = localStorage.getItem("auth_token")
       if (token) {
-        await fetch(API_ENDPOINTS.AUTH.LOGOUT, {
+        // 쿠키를 함께 보내야 서버가 refresh 쿠키를 지운다
+        await authFetch(API_ENDPOINTS.AUTH.LOGOUT, {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: "include",
         })
       }
     } catch (error) {
     } finally {
-      localStorage.removeItem("auth_token")
-      localStorage.removeItem("user_data")
+      clearSession()
       setUser(null)
       
       // 메인 페이지로 리다이렉트

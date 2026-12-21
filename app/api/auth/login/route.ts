@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    return NextResponse.json(data, { 
+    const res = NextResponse.json(data, { 
       status: response.status,
       headers: {
         'Access-Control-Allow-Origin': '*',
@@ -84,6 +84,10 @@ export async function POST(request: NextRequest) {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       }
     })
+    // 로컬 개발(프록시 경유)에서도 refresh 쿠키가 브라우저에 저장되도록 전달
+    const setCookie = response.headers.get('set-cookie')
+    if (setCookie) res.headers.set('set-cookie', setCookie)
+    return res
   } catch (error) {
     return NextResponse.json(
       { success: false, message: '서버 오류가 발생했습니다.' },

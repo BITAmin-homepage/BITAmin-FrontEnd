@@ -1,3 +1,5 @@
+import { authFetch, bearer, getAccessToken, reissueOrLogout } from "./auth-fetch"
+
 /**
  * FormData POST with XMLHttpRequest so upload progress can be tracked.
  * Do not set Content-Type — the browser sets multipart boundaries.
@@ -41,7 +43,7 @@ export function uploadFormDataWithProgress(
             msg = xhr.responseText.slice(0, 240)
           }
         }
-        reject(new Error(msg))
+        reject(Object.assign(new Error(msg), { status: xhr.status }))
       }
     }
 
@@ -73,10 +75,11 @@ function putFileWithProgress(
   })
 }
 
-async function postJson<T>(url: string, authorization: string, body: unknown): Promise<T> {
-  const res = await fetch(url, {
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  // 토큰은 authFetch가 붙이고, 만료(401)면 재발급 후 다시 보낸다
+  const res = await authFetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: authorization },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   })
   const json = await res.json().catch(() => null)
@@ -95,7 +98,8 @@ type UploadUrlResponse = {
 
 export type ProjectFileUpload = {
   backendUrl: string
-  authorization: string
+  /** @deprecated 토큰은 저장된 값을 자동으로 쓴다(만료 시 재발급). 넘겨도 무시된다. */
+  authorization?: string
   file: File
   /** 백엔드 업로드 API와 같은 값: "thumbnail", "ppt", "pdf" */
   type: string
@@ -110,7 +114,7 @@ export type ProjectFileUpload = {
  */
 async function uploadDirectToS3(o: ProjectFileUpload): Promise<string> {
   const contentType = o.file.type || "application/octet-stream"
-  const issued = await postJson<UploadUrlResponse>(`${o.backendUrl}/api/project/upload-url`, o.authorization, {
+  const issued = await postJson<UploadUrlResponse>(`${o.backendUrl}/api/project/upload-url`, {
     projectId: Number(o.projectId),
     type: o.type,
     fileName: o.file.name,
@@ -119,7 +123,7 @@ async function uploadDirectToS3(o: ProjectFileUpload): Promise<string> {
   })
   await putFileWithProgress(issued.uploadUrl, o.file, issued.headers, o.onProgress)
   o.onAwaitingServerResponse?.()
-  return postJson<string>(`${o.backendUrl}/api/project/upload-complete`, o.authorization, {
+  return postJson<string>(`${o.backendUrl}/api/project/upload-complete`, {
     projectId: Number(o.projectId),
     type: o.type,
     key: issued.key,
@@ -139,13 +143,24 @@ export async function uploadProjectFile(o: ProjectFileUpload): Promise<string> {
     formData.append("file", o.file)
     formData.append("type", o.type)
     formData.append("projectId", String(o.projectId))
-    o.onProgress(0)
-    return uploadFormDataWithProgress(
-      `${o.backendUrl}/api/project/upload`,
-      formData,
-      { Authorization: o.authorization },
-      o.onProgress,
-      o.onAwaitingServerResponse
-    )
+    const send = (token: string | null) => {
+      o.onProgress(0)
+      return uploadFormDataWithProgress(
+        `${o.backendUrl}/api/project/upload`,
+        formData,
+        { Authorization: bearer(token) },
+        o.onProgress,
+        o.onAwaitingServerResponse
+      )
+    }
+    const token = getAccessToken()
+    try {
+      return await send(token)
+    } catch (e) {
+      if ((e as { status?: number }).status !== 401) throw e
+      const newToken = await reissueOrLogout(token)
+      if (!newToken) throw e
+      return send(newToken)
+    }
   }
 }
